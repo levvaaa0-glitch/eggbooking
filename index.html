@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EggBooking — переговорные комнаты</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #060606;
+  --panel: #141414;
+  --panel-2: #1d1d1d;
+  --text: #fff7f7;
+  --muted: #c1a2a2;
+  --primary: #8b0f10;
+  --primary-2: #b31818;
+  --accent: #ff4d3d;
+  --border: rgba(255, 255, 255, 0.1);
+  --shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  background: radial-gradient(circle at top left, #230909 0%, #090909 35%, #050505 100%);
+  color: var(--text);
+  line-height: 1.6;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(120deg, rgba(255, 77, 61, 0.08), transparent 35%);
+}
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+
+.container {
+  width: min(1120px, calc(100% - 2rem));
+  margin: 0 auto;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  backdrop-filter: blur(16px);
+  background: rgba(6, 6, 6, 0.86);
+  border-bottom: 1px solid var(--border);
+}
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0;
+}
+.brand {
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
+  color: #fff;
+  text-transform: uppercase;
+}
+.nav-links {
+  display: flex;
+  gap: 1.25rem;
+  color: var(--muted);
+}
+.nav-links a:hover { color: var(--text); }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.95rem 1.3rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 12px 30px rgba(255, 77, 61, 0.22);
+}
+.button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(255, 77, 61, 0.3);
+}
+.button[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+.button-outline {
+  background: transparent;
+  border: 1px solid rgba(255, 77, 61, 0.4);
+  box-shadow: none;
+}
+.button-secondary {
+  background: transparent;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.small-button {
+  padding: 0.65rem 0.95rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 77, 61, 0.16);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid rgba(255, 77, 61, 0.28);
+}
+.small-button[disabled] { opacity: 0.5; cursor: not-allowed; }
+.full-width { width: 100%; }
+
+.hero { padding: 5.5rem 0 4.5rem; }
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 2rem;
+  align-items: center;
+}
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 0.8rem;
+  color: var(--accent);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.8rem;
+}
+h1, h2, h3, h4, p { margin-top: 0; }
+h1 {
+  font-size: clamp(2.2rem, 4vw, 3.8rem);
+  margin-bottom: 1rem;
+  line-height: 1.06;
+}
+.hero-text {
+  font-size: 1.05rem;
+  color: var(--muted);
+  max-width: 640px;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.4rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}
+.stats div {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.stats strong {
+  display: block;
+  font-size: 1.2rem;
+  color: #fff;
+}
+.stats span {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.hero-card {
+  background: linear-gradient(140deg, rgba(255, 77, 61, 0.16), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(255, 77, 61, 0.26);
+  border-radius: 28px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+.hero-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+.hero-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.link { color: var(--accent); font-weight: 600; }
+
+.section { padding: 4rem 0; }
+.section-alt { background: rgba(255, 255, 255, 0.02); }
+.section-heading { margin-bottom: 2rem; max-width: 700px; }
+.section-heading h2 {
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+  margin-bottom: 0.5rem;
+}
+.section-heading p { color: var(--muted); }
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.room-card {
+  background: linear-gradient(145deg, #161616, #0d0d0d);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 1.35rem;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+}
+.room-card:hover,
+.room-card.active {
+  transform: translateY(-3px);
+  border-color: rgba(255, 77, 61, 0.55);
+  box-shadow: 0 14px 36px rgba(255, 77, 61, 0.16);
+}
+.room-badge {
+  display: inline-block;
+  margin-bottom: 0.8rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(255, 77, 61, 0.16);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.room-badge.free {
+  background: rgba(78, 227, 154, 0.14);
+  color: #4ee39a;
+}
+.room-card ul {
+  color: var(--muted);
+  padding-left: 1.1rem;
+}
+.room-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+  color: var(--text);
+  font-weight: 600;
+}
+.room-booking-note {
+  font-size: 0.78rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  color: var(--muted);
+  margin-top: 0.7rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+.field span { font-weight: 600; }
+.field span .hint { font-weight: 400; color: var(--muted); }
+.field input,
+.field select {
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255, 77, 61, 0.15);
+}
+.field small.err {
+  display: none;
+  color: var(--accent);
+  font-size: 0.78rem;
+}
+.field.invalid input,
+.field.invalid select { border-color: var(--accent); }
+.field.invalid small.err { display: block; }
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 6vh 16px;
+  z-index: 100;
+  overflow-y: auto;
+  backdrop-filter: blur(3px);
+}
+.overlay.open { display: flex; }
+.modal {
+  width: 100%;
+  max-width: 460px;
+  background: linear-gradient(145deg, #161616, #0d0d0d);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 1.6rem;
+  box-shadow: var(--shadow);
+  animation: pop 0.16s ease;
+}
+@keyframes pop {
+  from { transform: translateY(6px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.3rem;
+}
+.modal-head h2 { font-size: 1.2rem; }
+.modal-sub {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 1.2rem;
+}
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 1.4rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0.2rem;
+}
+.modal-close:hover { color: var(--text); }
+.modal-actions {
+  display: flex;
+  gap: 0.7rem;
+  margin-top: 1.2rem;
+}
+.modal-actions .button,
+.modal-actions .button-secondary { flex: 1; text-align: center; }
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #161616;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.85rem 1.3rem;
+  border-radius: 14px;
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 200;
+  max-width: 90vw;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #4ee39a;
+  flex-shrink: 0;
+}
+.toast.error .dot { background: var(--accent); }
+.toast.error { border-color: rgba(255, 77, 61, 0.4); }
+
+.footer { padding: 1.5rem 0 2.5rem; }
+.footer-row {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+@media (max-width: 900px) {
+  .hero-grid, .cards-grid { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .nav { flex-wrap: wrap; gap: 0.7rem; }
+  .nav-links { order: 3; width: 100%; justify-content: space-between; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container nav">
+    <a class="brand" href="#">EggBooking🥚</a>
+    <nav class="nav-links">
+      <a href="#rooms">Комнаты</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">EggBooking</p>
+        <h1>Бронируйте переговорные комнаты за пару минут</h1>
+        <p class="hero-text">Помещения для совещаний и бизнес-встреч — в одном удобном сервисе.</p>
+
+        <div class="stats">
+          <div><strong>30</strong><span>различных комнат</span></div>
+          <div><strong>более 100</strong><span>общее количество мест в комнатах</span></div>
+          <div><strong>24/7</strong><span>доступ к управлению</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rooms" class="section">
+    <div class="container">
+      <div class="section-heading">
+        <p class="eyebrow">Наши комнаты</p>
+        <h2>Выберите пространство под вашу задачу</h2>
+        <p>От уютных переговорных комнат до больших зон для командной работы.</p>
+      </div>
+      <div class="cards-grid" id="roomGrid"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-row">
+    <span>© 2026 EggBooking</span>
+    <span>Бронируйте умно</span>
+  </div>
+</footer>
+
+<div class="overlay" id="overlayBooking">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Бронирование</h2>
+      <button class="modal-close" data-close="overlayBooking" aria-label="Закрыть">&times;</button>
+    </div>
+    <p class="modal-sub">Список ниже не включает комнаты, уже занятые сегодня.</p>
+    <form id="formBooking" novalidate>
+      <label class="field" id="f-room">
+        <span>Переговорная комната</span>
+        <select id="bookingRoom"></select>
+      </label>
+      <label class="field" id="f-employee">
+        <span>Имя сотрудника</span>
+        <input type="text" id="bookingEmployee" placeholder="Иванов Иван">
+        <small class="err">Укажите имя сотрудника</small>
+      </label>
+      <label class="field" id="f-date">
+        <span>Дата</span>
+        <input type="date" id="bookingDate">
+        <small class="err">Укажите дату</small>
+      </label>
+      <div class="field-row">
+        <label class="field" id="f-start">
+          <span>Время начала</span>
+          <input type="time" id="bookingStart">
+          <small class="err">Укажите время начала</small>
+        </label>
+        <label class="field" id="f-end">
+          <span>Время окончания</span>
+          <input type="time" id="bookingEnd">
+          <small class="err">Время окончания должно быть позже начала</small>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="button-secondary small-button full-width" data-close="overlayBooking">Отмена</button>
+        <button type="submit" class="button full-width">Забронировать</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="dot"></span><span id="toastMsg"></span></div>
+
+<script>
+"use strict";
+
+const API_BASE = "http://localhost:8000";
+
+let rooms = [];
+let bookings = [];
+
+function apiRequest(path, options = {}) {
+  const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+  return fetch(API_BASE + path, { ...options, headers }).then(async (res) => {
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const message = data.detail || data.error || `Ошибка запроса (${res.status})`;
+      const error = new Error(typeof message === "string" ? message : JSON.stringify(message));
+      error.status = res.status;
+      throw error;
+    }
+    return data;
+  });
+}
+
+const api = {
+  getRooms: () => apiRequest("/api/rooms"),
+  getBookings: () => apiRequest("/api/bookings"),
+  createBooking: (payload) => apiRequest("/api/bookings", { method: "POST", body: JSON.stringify(payload) }),
+  deleteBooking: (id) => apiRequest(`/api/bookings/${id}`, { method: "DELETE" }),
+};
+
+function todayStr() {
+  const d = new Date();
+  const pad = (n) => (n < 10 ? "0" + n : "" + n);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function escapeHtml(str) {
+  const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  return String(str).replace(/[&<>"']/g, (c) => map[c]);
+}
+
+function roomBusyToday(roomId) {
+  const today = todayStr();
+  return bookings.find((b) => b.roomId === roomId && b.date === today) || null;
+}
+
+function timesOverlap(startA, endA, startB, endB) {
+  return startA < endB && startB < endA;
+}
+
+function findConflict(roomId, date, start, end) {
+  return bookings.find(
+    (b) => b.roomId === roomId && b.date === date && timesOverlap(start, end, b.startTime, b.endTime)
+  ) || null;
+}
+
+function clearFieldErrors(form) {
+  form.querySelectorAll(".field").forEach((f) => f.classList.remove("invalid"));
+}
+function markFieldInvalid(fieldId) {
+  document.getElementById(fieldId)?.classList.add("invalid");
+}
+
+function loadAndRender() {
+  Promise.all([api.getRooms(), api.getBookings()])
+    .then(([roomsData, bookingsData]) => {
+      rooms = roomsData;
+      bookings = bookingsData;
+      render();
+    })
+    .catch((err) => {
+      showToast(err.message || "Не удалось загрузить данные", true);
+    });
+}
+
+const grid = document.getElementById("roomGrid");
+
+function render() {
+  grid.innerHTML = "";
+  rooms.forEach((room) => grid.appendChild(renderRoomCard(room)));
+}
+
+function renderRoomCard(room) {
+  const busy = roomBusyToday(room.id);
+  const card = document.createElement("article");
+  card.className = "room-card" + (busy ? "" : " active");
+
+  const featuresHtml = room.features.map((f) => `<li>${escapeHtml(f)}</li>`).join("");
+
+  card.innerHTML = `
+    <div class="room-badge"></div>
+    <h3>${escapeHtml(room.name)}</h3>
+    <p>${escapeHtml(room.description)}</p>
+    <ul>
+      <li>${escapeHtml(room.capacity)}</li>
+      ${featuresHtml}
+    </ul>
+    ${busy ? `<div class="room-booking-note">Занято сегодня ${escapeHtml(busy.startTime)}–${escapeHtml(busy.endTime)} · ${escapeHtml(busy.bookedBy)}</div>` : ""}
+    <div class="room-footer">
+      <span>${room.freeSlots}/${room.totalSlots} комнат свободно</span>
+      ${busy
+        ? `<button class="small-button" data-cancel="${busy.id}">Отменить бронь</button>`
+        : `<button class="small-button" data-book="${room.id}">Забронировать</button>`
+      }
+    </div>`;
+
+  return card;
+}
+
+const toastEl = document.getElementById("toast");
+const toastMsg = document.getElementById("toastMsg");
+let toastTimer = null;
+
+function showToast(message, isError = false) {
+  toastMsg.textContent = message;
+  toastEl.classList.toggle("error", isError);
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+document.querySelectorAll("[data-close]").forEach((btn) => {
+  btn.addEventListener("click", () => closeModal(btn.dataset.close));
+});
+document.querySelectorAll(".overlay").forEach((overlay) => {
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) closeModal(overlay.id); });
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    document.querySelectorAll(".overlay.open").forEach((ov) => closeModal(ov.id));
+  }
+});
+
+const bookingRoomSelect = document.getElementById("bookingRoom");
+
+function refreshBookingRoomOptions(preselectId) {
+  bookingRoomSelect.innerHTML = "";
+  const availableRooms = rooms.filter((r) => !roomBusyToday(r.id));
+
+  if (availableRooms.length === 0) {
+    const opt = document.createElement("option");
+    opt.textContent = "Все комнаты заняты сегодня";
+    opt.disabled = true;
+    bookingRoomSelect.appendChild(opt);
+    return;
+  }
+
+  availableRooms.forEach((r) => {
+    const opt = document.createElement("option");
+    opt.value = r.id;
+    opt.textContent = r.name;
+    bookingRoomSelect.appendChild(opt);
+  });
+
+  if (preselectId && availableRooms.some((r) => r.id === preselectId)) {
+    bookingRoomSelect.value = preselectId;
+  }
+}
+
+function openBookingModal(roomId) {
+  const availableRooms = rooms.filter((r) => !roomBusyToday(r.id));
+  if (availableRooms.length === 0) {
+    showToast("Все комнаты заняты сегодня", true);
+    return;
+  }
+
+  const form = document.getElementById("formBooking");
+  form.reset();
+  refreshBookingRoomOptions(roomId);
+
+  document.getElementById("bookingDate").value = todayStr();
+  document.getElementById("bookingDate").min = todayStr();
+
+  clearFieldErrors(form);
+  openModal("overlayBooking");
+}
+
+document.getElementById("formBooking").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const form = e.target;
+  clearFieldErrors(form);
+
+  const roomId = bookingRoomSelect.value;
+  const bookedBy = document.getElementById("bookingEmployee").value.trim();
+  const date = document.getElementById("bookingDate").value;
+  const startTime = document.getElementById("bookingStart").value;
+  const endTime = document.getElementById("bookingEnd").value;
+
+  let valid = true;
+  if (!bookedBy) { markFieldInvalid("f-employee"); valid = false; }
+  if (!date) { markFieldInvalid("f-date"); valid = false; }
+  if (!startTime) { markFieldInvalid("f-start"); valid = false; }
+  if (!endTime || (startTime && endTime <= startTime)) { markFieldInvalid("f-end"); valid = false; }
+  if (!roomId) { showToast("Нет доступных комнат", true); valid = false; }
+  if (!valid) return;
+
+  const conflict = findConflict(roomId, date, startTime, endTime);
+  if (conflict) {
+    markFieldInvalid("f-start");
+    markFieldInvalid("f-end");
+    showToast(`Пересечение с бронью «${conflict.bookedBy}» (${conflict.startTime}–${conflict.endTime})`, true);
+    return;
+  }
+
+  api.createBooking({ roomId, date, startTime, endTime, bookedBy })
+    .then(() => {
+      closeModal("overlayBooking");
+      loadAndRender();
+      showToast("Комната успешно забронирована!");
+    })
+    .catch((err) => showToast(err.message || "Не удалось создать бронирование", true));
+});
+
+grid.addEventListener("click", (e) => {
+  const bookBtn = e.target.closest("[data-book]");
+  if (bookBtn && !bookBtn.disabled) {
+    openBookingModal(bookBtn.dataset.book);
+    return;
+  }
+
+  const cancelBtn = e.target.closest("[data-cancel]");
+  if (cancelBtn) {
+    const bookingId = cancelBtn.dataset.cancel;
+    if (confirm("Точно отменить бронирование?")) {
+      api.deleteBooking(bookingId)
+        .then(() => {
+          loadAndRender();
+          showToast("Бронирование отменено");
+        })
+        .catch((err) => showToast(err.message || "Не удалось отменить бронь", true));
+    }
+  }
+});
+
+loadAndRender();
+</script>
+
+</body>
+</html>
